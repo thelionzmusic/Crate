@@ -21,9 +21,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:47800', OUT = process.argv[2]
 
   // browser: samples listed, Drums narrows, search narrows
   check('samples listed', (await p.locator('.pb-row').count()) >= 4);
-  await p.click('.pb-place >> text=Drums'); await wait(100);
-  check('drums category', (await p.locator('.pb-row').count()) === 3 && !(await row('Bass Groove').count()));
-  await p.click('.pb-place >> text=Samples'); await p.fill('.pb-search input', 'loop 124'); await wait(100);
+  await p.click('.pb-chip >> text=Drums'); await wait(100);
+  check('drums filter', (await p.locator('.pb-row').count()) === 3 && !(await row('Bass Groove').count()));
+  await p.click('.pb-chip >> text=Drums'); await p.fill('.pb-search input', 'loop 124'); await wait(100);
   check('search', (await p.locator('.pb-row').count()) === 1);
   await p.fill('.pb-search input', ''); await wait(100);
 

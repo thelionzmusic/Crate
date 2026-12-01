@@ -66,9 +66,22 @@ const BASE = process.env.BASE || 'http://127.0.0.1:47800', OUT = process.argv[2]
   check('drag onto the chain', await S(`return ${track}.devices.map((d) => d.type).join() === 'comp,eq,sat'`), await S(`return ${track}.devices.map((d) => d.type).join()`));
   await p.locator('.pb-row', { hasText: 'Reverb' }).dblclick(); await wait(300);
   check('double-click adds to the selected track', await S(`return ${track}.devices.at(-1).type === 'reverb'`));
+  check('the chain shows a tile per plugin, no window opened for an effect', (await p.locator('.pd-chain .tile').count()) === 4 && (await p.locator('.sx').count()) === 0);
+  await p.click('.pb-place >> text=All plugins'); await wait(150);
+  await p.locator('.pb-chip', { hasText: 'Space' }).click(); await wait(150);
+  check('a Function chip filters the plugins', (await p.locator('.pb-row').count()) === 2, String(await p.locator('.pb-row').count()));
+  await p.locator('.pb-chip', { hasText: 'Space' }).click();
+  await p.locator('.pb-row', { hasText: 'Delay' }).locator('.pb-fav').click(); await p.click('.pb-place >> text=Favorites'); await wait(150);
+  check('a starred plugin is under Favorites', (await p.locator('.pb-row').count()) === 1 && (await p.locator('.pb-row').textContent()).includes('Delay'));
+  await p.locator('.pb-row .pb-fav').click(); await wait(100);
+
+  // the reverb's window: clicking its tile opens it over the set
+  await p.locator('.pd-chain .tile', { hasText: 'Reverb' }).click(); await wait(300);
+  check('clicking a tile opens the plugin window', (await p.locator('.sx .fx-head').count()) === 1 && (await p.locator('.sx .fx-name').textContent()) === 'Reverb');
+  await p.screenshot({ path: `${OUT}/devices-window.png` });
 
   // a knob drag is one undo step
-  const knob = p.locator('.dev').last().locator('.knob').first();
+  const knob = p.locator('.sx .dev').locator('.knob').first();
   const before = await S(`return JSON.stringify(${track}.devices.at(-1).params)`);
   await knob.scrollIntoViewIfNeeded(); const kb = await knob.boundingBox();
   await p.mouse.move(kb.x + kb.width / 2, kb.y + 20); await p.mouse.down(); await p.mouse.move(kb.x + kb.width / 2, kb.y - 40, { steps: 8 }); await p.mouse.up(); await wait(100);
@@ -78,8 +91,12 @@ const BASE = process.env.BASE || 'http://127.0.0.1:47800', OUT = process.argv[2]
 
   // a factory preset loads; Delete removes the selected device
   await S(`const d = ${track}.devices.at(-1); set.edit(() => { d.params = { size: 0.8, decay: 3.5, pre: 25 }; });`);
-  await p.locator('.dev').last().locator('.dev-name').click(); await p.keyboard.press('Delete'); await wait(300);
+  await p.locator('.sx .sx-ib[aria-label="Close"]').click(); await wait(100);
+  await p.locator('.pd-chain .tile').last().locator('.tl-name').click({ position: { x: 2, y: 2 } }); await wait(200);
+  await p.keyboard.press('Escape'); await wait(100);  // the window it opened goes; the tile stays selected
+  await p.keyboard.press('Delete'); await wait(300);
   check('Delete removes the selected device', await S(`return ${track}.devices.map((d) => d.type).join() === 'comp,eq,sat'`));
+  check("its window went with it", (await p.locator('.sx').count()) === 0);
   await p.screenshot({ path: `${OUT}/devices-chain.png` });
 
   // a return added and removed takes its sends with it

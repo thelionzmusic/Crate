@@ -8,8 +8,9 @@
 /* the top bar keeps its shape on every tab: what doesn't apply here holds its place, unseen */
 .app.prod :is(#play, #cueBtn, .readouts, .search, #addMusic, #importRb) { visibility: hidden; }
 
-.produce.bare { grid-template-rows: 40px minmax(0, 1fr) 46px; }  /* no effects on the selected strip: the chain folds to a bar */
-.produce { grid-template: 40px minmax(0, 1fr) var(--pdev, 204px) / 224px minmax(0, 1fr); gap: 5px; padding: 2px 0 5px; min-height: 0; }
+.produce { grid-template: 40px minmax(0, 1fr) 84px / 316px minmax(0, 1fr); gap: 5px; padding: 2px 0 5px; min-height: 0; }
+.produce.clipview { grid-template-rows: 40px minmax(0, 1fr) var(--pdev, 204px); }  /* a clip opens at the height it was left */
+.produce.bare { grid-template-rows: 40px minmax(0, 1fr) 46px; }  /* nothing on the selected strip: a bar to drop onto */
 .produce > * { min-width: 0; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px rgba(3, 3, 12, .35); }
 .produce > :not(.pdevices) { overflow: hidden; }
 
@@ -33,30 +34,47 @@
 .pt-views { display: flex; gap: 1px; margin-left: 4px; }
 
 /* ---- browser */
-.pbrowser { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
-.pb-search { position: relative; padding: 8px; border-bottom: 1px solid var(--line-soft); }
+.pbrowser { display: grid; grid-template: auto minmax(0, 1fr) / 112px minmax(0, 1fr); }
+.pb-search { grid-column: 1 / -1; position: relative; padding: 8px; border-bottom: 1px solid var(--line-soft); }
 .pb-search .i { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--text3); }
 .pb-search .field { width: 100%; height: 26px; padding-left: 28px; font-size: 12px; border-radius: 4px; }
-.pb-places { padding: 4px 0 8px; border-bottom: 1px solid var(--line-soft); max-height: 46vh; overflow: auto; }
-.pb-places h4 { margin: 10px 12px 3px; font: var(--caps); letter-spacing: .09em; text-transform: uppercase; color: var(--text3); }
-.pb-place { display: flex; align-items: center; gap: 8px; width: calc(100% - 8px); height: 23px; margin: 0 4px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--text2); font-size: 12px; text-align: left; cursor: default; }
+.pb-side { overflow: auto; padding: 2px 0 8px; border-right: 1px solid var(--line-soft); background: rgba(6, 6, 20, .25); }
+.pb-side h4 { margin: 10px 10px 3px; font: 600 10.5px var(--font); color: var(--text3); }
+.pb-place { display: flex; align-items: center; gap: 7px; width: calc(100% - 8px); height: 23px; margin: 0 4px; padding: 0 6px; border: 0; border-radius: 4px; background: none; color: var(--text2); font-size: 12px; text-align: left; cursor: default; }
 .pb-place span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pb-place:hover { background: rgba(160, 140, 255, .07); color: var(--text); }
 .pb-place.on { background: var(--sel); color: var(--text); }
 .pb-place.on .i { color: var(--accent); }
 .pb-place.add { color: var(--text3); }
 .pb-x { display: none; color: var(--text3); }
-.pb-place:hover .pb-x { display: block; }
+.pb-x.on, .pb-place:hover .pb-x { display: block; }
 .pb-x:hover { color: var(--text); }
+.pb-main { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+/* filters: a panel that folds, a section of chips each, as in Ableton 12 */
+.pb-filters:not(:empty) { padding: 4px 8px 8px; border-bottom: 1px solid var(--line-soft); }
+.pb-fhead, .pb-ftitle { display: flex; align-items: center; gap: 5px; width: 100%; padding: 0; border: 0; background: none; color: var(--text2); font: 600 11px var(--font); text-align: left; }
+.pb-fhead { height: 22px; }
+.pb-fhead span { flex: 1; }
+.pb-fhead small { min-width: 16px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: 700 10px/15px var(--font); text-align: center; }
+.pb-fhead .i, .pb-ftitle .i { color: var(--text3); transition: rotate .12s; }
+.pb-fhead.open .i, .pb-ftitle.open .i { rotate: 90deg; }
+.pb-ftitle { height: 20px; margin-top: 4px; color: var(--text3); font-weight: 500; }
+.pb-chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 0 2px 14px; }
+.pb-chip { height: 20px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 10px; background: var(--btn); color: var(--text2); font: 500 11px var(--font); white-space: nowrap; }
+.pb-chip:hover { color: var(--text); border-color: var(--line); }
+.pb-chip.on { background: color-mix(in oklab, var(--accent) 30%, var(--btn)); border-color: var(--accent); color: var(--text); }
+.pb-head { height: 20px; padding: 0 12px 0 31px; border-bottom: 1px solid var(--line-soft); font: 600 10.5px/20px var(--font); color: var(--text3); }
 .pb-results { overflow: auto; padding: 2px 0; }
-.pb-row { display: flex; align-items: center; gap: 7px; height: 21px; padding: 0 12px; font-size: 12px; color: var(--text2); cursor: default; }
+.pb-row { display: flex; align-items: center; gap: 7px; height: 21px; padding: 0 8px 0 12px; font-size: 12px; color: var(--text2); cursor: default; }
 .pb-row:nth-child(even) { background: rgba(160, 140, 255, .025); }
 .pb-row span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.pb-row small { color: var(--text3); font-size: 11px; }
+.pb-row small { color: var(--text3); font-size: 11px; white-space: nowrap; }
 .pb-row:hover { color: var(--text); background: rgba(160, 140, 255, .07); }
 .pb-row.on { background: var(--sel-hi); color: var(--text); }
 .pb-row .i { color: var(--text3); flex: none; }
-.pb-group { margin: 9px 12px 3px; font: var(--caps); letter-spacing: .09em; text-transform: uppercase; color: var(--text3); }
+.pb-fav { flex: none; width: 16px; padding: 0; border: 0; background: none; color: transparent; font-size: 11px; }
+.pb-row:hover .pb-fav { color: var(--text3); }
+.pb-fav.on, .pb-row .pb-fav.on { color: #f0c64a; }
 .pb-empty { margin: 14px 12px; color: var(--text3); font-size: 12px; line-height: 1.45; }
 
 /* ---- clip view: a column per strip, its title, clip slots, then where it plays, sends and the fader */
@@ -150,36 +168,45 @@
 /* ---- device chain: the selected strip's effects, left to right in signal order */
 .pdevices { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: 24px minmax(0, 1fr); background: var(--frame, var(--frame)); --h: var(--c); }  /* knobs take the strip's colour */
 .produce.bare .pd-chain { padding: 4px 6px; }
-.produce.bare .pd-split { display: none; }
+.produce:not(.clipview) .pd-split { display: none; }
 .pd-split { position: absolute; inset: -4px 0 auto; height: 7px; cursor: ns-resize; z-index: 3; }
 .pd-split::after { content: ""; position: absolute; inset: 3px 0 auto; height: 1px; }
 .pd-split:hover::after, .pd-split.drag::after { background: var(--accent); }
 .pd-title { display: flex; align-items: center; justify-content: center; background: var(--c); }
 .pd-name { writing-mode: vertical-rl; rotate: 180deg; font: 600 11px var(--font); color: var(--well); white-space: nowrap; overflow: hidden; max-height: 100%; }
-.pd-chain { display: flex; align-items: stretch; gap: 5px; padding: 6px; overflow-x: auto; overflow-y: hidden; }
-.pd-drop { flex: 1; min-width: 180px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 3px; color: var(--text3); font-size: 12px; text-align: center; padding: 0 16px; }
+.pd-chain { display: flex; align-items: stretch; gap: 2px; padding: 6px; overflow-x: auto; overflow-y: hidden; }
+.pd-flow { flex: none; align-self: center; width: 12px; color: var(--text3); font: 500 14px var(--font); text-align: center; font-style: normal; }
+/* a tile per plugin: on/off, name and menu; the preset under it; its level along the foot */
+.tile { position: relative; flex: none; display: grid; grid-template-rows: auto 1fr auto; gap: 3px; width: 168px; padding: 6px 6px 5px 7px; border: 1px solid var(--edge); border-radius: 5px; background: var(--raised); box-shadow: inset 3px 0 color-mix(in oklab, var(--c) 70%, transparent); cursor: default; }
+.tile:hover { border-color: var(--line); background: color-mix(in oklab, var(--c) 6%, var(--raised)); }
+.tile.sel { border-color: color-mix(in oklab, var(--c) 70%, var(--edge)); background: color-mix(in oklab, var(--c) 12%, var(--raised)); }
+.tile.ins::before { content: ""; position: absolute; left: -9px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--accent); }
+.tile.instrument { width: 188px; }
+.tl-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.tl-top .i { color: var(--text3); flex: none; }
+.tl-name { flex: 1; min-width: 0; font: 600 12px var(--font); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-preset { align-self: center; min-width: 0; padding-left: 16px; font: 500 11px var(--font); color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-lvl { display: grid; gap: 1px; height: 5px; padding-left: 16px; font-style: normal; }
+.tl-lvl b { display: block; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.tl-lvl b.hot { background: #e8c547; }
+.tile.off .tl-name, .tile.off .tl-preset { color: var(--text3); }
+.tile.off .tl-lvl { opacity: .3; }
+.tile.missing { grid-template-rows: auto auto; color: var(--text3); font-size: 11px; }
+.pd-drop { flex: 1; min-width: 140px; margin-left: 6px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 3px; color: var(--text3); font-size: 12px; text-align: center; padding: 0 16px; }
 .pd-drop:empty { border-color: transparent; }
 .pd-chain.ins-end .pd-drop { border-color: var(--accent); }
 
-.dev { position: relative; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--raised); border: 1px solid var(--edge); border-radius: 3px; }
-.dev.ins::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--accent); }
-.dev-head { display: flex; align-items: center; gap: 6px; height: 20px; flex: none; padding: 0 3px 0 5px; background: color-mix(in oklab, var(--c) 16%, var(--raised)); border-bottom: 1px solid var(--edge); border-radius: 2px 2px 0 0; cursor: grab; }
-.dev.sel .dev-head { background: color-mix(in oklab, var(--c) 30%, var(--raised)); }
+.dev { position: relative; display: flex; flex-direction: column; min-height: 0; }
 .dev-on { flex: none; width: 11px; height: 11px; padding: 0; border: 1px solid var(--edge); border-radius: 2px; background: #34366a; }
 .dev-on.on { background: var(--accent); box-shadow: 0 0 6px var(--glow); }
-.dev-name { flex: 1; min-width: 0; font: 600 11px var(--font); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dev-ab { flex: none; min-width: 16px; height: 14px; padding: 0 3px; border: 1px solid var(--edge); border-radius: 2px; background: var(--btn); color: var(--text3); font: 700 9px/12px var(--font); }
 .dev-ab.b { background: #4fa3ff; color: #00101f; }
 .dev-more { flex: none; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--text3); }
 .dev-more .i { rotate: 90deg; }
 .dev-more:hover { color: var(--text); }
 .dev-body { flex: 1; display: flex; gap: 10px; min-height: 0; padding: 8px 10px 8px 8px; }
-.dev.off .dev-name { color: var(--text3); }
-.dev.off .dev-body { opacity: .45; }
-.dev.fold { width: 24px; }
-.dev.fold .dev-head { flex: 1; flex-direction: column; height: auto; padding: 5px 0; border: 0; border-radius: 2px; }
-.dev.fold .dev-name { writing-mode: vertical-rl; rotate: 180deg; flex: none; max-height: calc(100% - 20px); }
-.dev.missing p { max-width: 170px; margin: 0; padding: 8px 10px; color: var(--text3); font-size: 11px; line-height: 1.4; }
+.sx-in.fx.off .dev-body { opacity: .45; }
+.dev.missing p { max-width: 220px; margin: 0; padding: 12px; color: var(--text3); font-size: 11px; line-height: 1.4; }
 
 /* displays: recessed, drawn on canvas */
 .dv { display: block; flex: none; height: 100%; min-height: 0; background: var(--well); border: 1px solid var(--edge); border-radius: 2px; }
@@ -276,9 +303,6 @@
 .fs-amt i { position: absolute; top: 1px; bottom: 1px; background: var(--h, var(--accent)); }
 .fs-amt.off i { background: #34366a; }
 .fs-amtv { font: 500 10px var(--font); color: var(--text2); text-align: right; font-variant-numeric: tabular-nums; }
-.dev-preset { margin-left: 6px; font: 500 10px var(--font); color: var(--text3); }
-.pb-sub { padding: 6px 10px 2px 22px; font: 600 10px var(--font); color: var(--text3); }
-.pb-row.preset { padding-left: 22px; }
 
 /* ---- Crate Additive: drawbars, pulled down for more, coloured as on a tonewheel organ */
 .fs-bars .fs-body { align-items: stretch; }

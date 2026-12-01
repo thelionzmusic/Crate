@@ -258,7 +258,7 @@ Built (1.31.0): Produce's default screen, after Live 13's.
 Built (1.32.0): synth editors in Serum's manner.
 
 - Every Crate instrument opens in its own window over the set: the keys button on its device,
-  double-clicking its title, or Open editor in its menu (instruments/editor.js). Several can be
+  double-clicking its title, or Open editor in its menu (now windows.js, 1.36.0). Several can be
   open; each is moved by its header, scaled from its corner (the scale is remembered), raised when
   clicked, hidden on other tabs, kept through redraws and undo, and closed with its device.
 - The frame: the synth's pages as tabs (Crate FM has OSC and MATRIX), the preset with a browse
@@ -288,6 +288,25 @@ Built (1.33.0), in the Library rather than Produce:
   after the audio element, so quiet tracks can be lifted). Off, it can be off for previews or for
   the whole playlist the track came from: that playlist then plays and exports at its own level,
   and its tracks are re-analysed. Normalise in a playlist's menu does the same.
+
+Built (1.36.0): plugins in windows, the chain as tiles, an Ableton browser.
+
+- Every plugin opens in its own window over the set (windows.js): instruments in the Serum frame,
+  effects in a slimmer one around their panel (device.js) with on/off, the preset, save, A/B and
+  close. Both move by the header and scale from the corner (synths and effects remember their own
+  scale). An instrument put on a track opens straight away; an effect opens from its tile.
+- Presets are browsed inside the window, over the page: kinds down the left (every factory kind,
+  Your presets), a search and the list on the right. Click loads; the arrow keys step and load;
+  Enter or Esc puts it away. Right-click keeps save, delete and reset. The browser on the left no
+  longer lists presets.
+- The bottom bar is a strip of tiles in signal order (chain.js), one per plugin: on/off, name,
+  preset, A/B, menu and a level line. Click opens the window; drag to reorder (Ctrl copies), drop
+  plugins in from the browser. It's slim in device view; an open clip keeps its resizable height.
+  Racks will sit in this strip.
+- The browser in Ableton 12's layout: search over a sidebar (Collections: Favorites; Library: All
+  plugins, Instruments, Audio Effects, Samples, Crate tracks; Places) beside a Filters panel that
+  folds, with chips per section (Type and Function for plugins; Drums, Loops, One-shots, Vocals and
+  FX for samples), and the Name list. Plugins are starred into Favorites from the list.
 
 Next: a shared modulation engine in all four synths, as Serum's: 8 macros, 4 envelopes, 6 LFOs
 with drawable shapes, velocity and note sources, a matrix for every synth, and modulation dragged

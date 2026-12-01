@@ -27,8 +27,8 @@ const BASE = process.env.BASE || 'http://127.0.0.1:47800', OUT = process.argv[2]
   check(`runs on the ${NATIVE ? 'native' : 'browser'} engine`, await S(`return studio.native === ${NATIVE}`));
 
   for (const type of ['fm', 'add', 'grain', 'drum']) {
-    if (type !== 'fm') { await S(`set.edit(() => set.addDevice(P.set.tracks[0], '${type}'));`); await wait(300); }
-    await p.locator('.dev.instrument .dev-edit').first().click(); await wait(500);
+    if (type !== 'fm') { await S(`set.edit(() => set.addDevice(P.set.tracks[0], '${type}'));`); await wait(500); }  // added, it opens
+    else { await p.locator('.tile.instrument').first().click(); await wait(500); }  // clicked in the chain, it opens
     const win = p.locator('.sx');
     check(`${type}: its editor opens over the set`, (await win.count()) === 1 && await win.isVisible());
     // the keyboard: held, it sounds; let go, it stops
@@ -43,9 +43,10 @@ const BASE = process.env.BASE || 'http://127.0.0.1:47800', OUT = process.argv[2]
   }
 
   // the rest on Crate FM: put it back alone on the track
-  await S("set.edit(() => { P.set.tracks[0].devices = []; set.addDevice(P.set.tracks[0], 'fm'); });"); await wait(300);
-  await p.locator('.dev.instrument').first().locator('.dev-head').dblclick(); await wait(500);
-  check('double-clicking an instrument\'s title opens its editor', (await p.locator('.sx').count()) === 1);
+  await S("set.edit(() => { P.set.tracks[0].devices = []; set.addDevice(P.set.tracks[0], 'fm'); });"); await wait(500);
+  check('an instrument put on a track opens its editor', (await p.locator('.sx').count()) === 1);
+  await p.locator('.tile.instrument').first().click(); await wait(200);
+  check('clicking its tile again keeps the one window', (await p.locator('.sx').count()) === 1);
 
   // a knob: Op A's ratio dragged up
   const ratio = p.locator('.sx-op').first().locator('.knob').nth(1), rb = await ratio.boundingBox();
@@ -73,6 +74,22 @@ const BASE = process.env.BASE || 'http://127.0.0.1:47800', OUT = process.argv[2]
   check('the preset arrows step through the presets', !!first && !!second && first !== second && (await p.locator('.sx-pname').textContent()).includes(second), `${first} → ${second}`);
   await p.locator('.sx .sx-ib[aria-label="Undo"]').click(); await wait(300);
   check('undo in the editor takes the preset back, and the window stays', await dev('preset') === first && (await p.locator('.sx').count()) === 1 && (await p.locator('.sx-pname').textContent()).includes(first));
+
+  // the preset browser, inside the window: a kind narrows the list, a click loads, the arrows step, Esc puts it away
+  await p.locator('.sx-pname').click(); await wait(200);
+  check('the preset name opens the preset browser', await p.locator('.pbx').isVisible() && (await p.locator('.pbx-row').count()) >= 100, String(await p.locator('.pbx-row').count()));
+  await p.locator('.pbx-kind', { hasText: '808s' }).click(); await wait(150);
+  const k808 = await p.locator('.pbx-row').count();
+  check('a kind narrows the list', k808 > 0 && k808 < 30, String(k808));
+  await p.locator('.pbx-row', { hasText: /^808$/ }).click(); await wait(200);
+  check('clicking a preset loads it', (await dev('preset')) === '808' && (await param('m1amt')) === 0.12);
+  await p.locator('.pbx-find').focus(); await p.keyboard.press('ArrowDown'); await wait(200);
+  check('the arrow keys step through the list', (await dev('preset')) !== '808' && (await p.locator('.pbx-row.on').count()) === 1);
+  await p.locator('.pbx-find').fill('zzzz'); await wait(150);
+  check('the search narrows to nothing', (await p.locator('.pbx-row').count()) === 0 && await p.locator('.pbx-none').isVisible());
+  await p.keyboard.press('Escape'); await wait(150);
+  check('Esc puts the browser away, the window stays', !(await p.locator('.pbx').isVisible()) && (await p.locator('.sx').count()) === 1);
+  await p.locator('.sx .sx-ib[aria-label="Undo"]').click(); await p.locator('.sx .sx-ib[aria-label="Undo"]').click(); await wait(300);
 
   // the matrix page
   await p.locator('.sx-ptab', { hasText: 'MATRIX' }).click(); await wait(200);

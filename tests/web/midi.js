@@ -68,9 +68,14 @@ const KEYS = 46, RULER = 18, VEL = 46, ROW = 11;  // the piano roll's geometry (
   check('the clip plays through its instrument', (await loud(1500)) > 0.05);
   const meter = await S(`P.detail = 'devices'; set.redraw();
     const t = P.set.tracks[0]; let m = 0;
-    for (let i = 0; i < 50; i++) { m = Math.max(m, ...studio.device(t, t.devices[0].id).out()); await new Promise((r) => setTimeout(r, 30)); }  // 1.5 s: longer than the clip's gaps
-    const shown = document.querySelector('.dev-lvl .dl-val')?.textContent; P.detail = 'clip'; set.redraw(); return [m, shown];`);
-  check("the instrument's level meter reads its output", meter[0] > 0.01 && /^-?\d+\.\d$/.test(meter[1]), JSON.stringify(meter));
+    let shown = 0;
+    for (let i = 0; i < 50; i++) {  // 1.5 s: longer than the clip's gaps
+      m = Math.max(m, ...studio.device(t, t.devices[0].id).out());
+      shown = Math.max(shown, parseFloat((document.querySelector('.tile.instrument .tl-lvl b')?.style.transform || 'scaleX(0)').slice(7)) || 0);
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    P.detail = 'clip'; set.redraw(); return [m, shown];`);
+  check("the instrument's level meter reads its output", meter[0] > 0.01 && meter[1] > 0.1, JSON.stringify(meter));
   await S('studio.stopAll(true);'); await wait(800);
   check('stopped, nothing hangs', (await loud(400)) < 0.002);
 
@@ -89,11 +94,14 @@ const KEYS = 46, RULER = 18, VEL = 46, ROW = 11;  // the piano roll's geometry (
   await S('studio.stopSong(); studio.stopAll(true);'); await wait(600);
   await p.screenshot({ path: `${OUT}/midi-timeline.png` });
 
-  // a preset from the browser onto the selected track
+  // the browser lists plugins, not presets; a preset is chosen in the synth's own window
   await p.locator('.pb-place', { hasText: 'Instruments' }).click(); await wait(200);
-  check('the browser lists the presets', (await p.locator('.pb-row.preset').count()) >= 100, String(await p.locator('.pb-row.preset').count()));
-  await p.locator('.pb-row.preset', { hasText: /^808$/ }).dblclick(); await wait(300);
-  check('double-clicking a preset loads it on the selected track', await S("const d = set.owner(P.sel).devices[0]; return d.type === 'fm' && d.preset === '808' && d.params.m1amt === 0.12 && set.owner(P.sel).devices.length === 1"));
+  check('the browser lists the instruments only', (await p.locator('.pb-row').count()) === 4 && (await p.locator('.pb-row.plugin').count()) === 4, String(await p.locator('.pb-row').count()));
+  await S("P.detail = 'devices'; set.redraw();"); await wait(200);
+  await p.locator('.tile.instrument').first().click(); await wait(400);
+  await p.locator('.sx-pname').click(); await p.locator('.pbx-row span', { hasText: /^808$/ }).click(); await wait(300);
+  await p.locator('.sx .sx-ib.close').click(); await wait(100);
+  check('a preset from its window loads on the track', await S("const d = set.owner(P.sel).devices[0]; return d.type === 'fm' && d.preset === '808' && d.params.m1amt === 0.12 && set.owner(P.sel).devices.length === 1"));
 
   // saved: the notes come back after a reload
   await S('studio.stopAll(true);'); await p.keyboard.press('Tab'); await wait(900);

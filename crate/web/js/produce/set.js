@@ -9,7 +9,7 @@ import { DEVICES } from "./fx/devices.js";
 // item: selected arrangement clip; dev: selected device's id; open: the MIDI clip in the piano
 // roll, by where it lives ({track, slot} or {item: index}), so undo never leaves it on a stale copy;
 // detail: what the bottom panel shows, "devices" or "clip"
-export const P = { set: null, view: "clips", sel: null, picked: new Set(), clip: null, item: null, dev: null, open: null, detail: "devices" };
+export const P = { set: null, view: "clips", sel: null, picked: new Set(), clip: null, item: null, dev: null, open: null, detail: "devices", fresh: null };
 const TRACK_COLOURS = ["#9d7bff", "#4f8cff", "#2fc4b2", "#e8c547", "#ff7a59", "#f05d8f", "#5ccf6a", "#ff9f0a"];  // as the server's new set
 const BAR = 4, UNDO_MAX = 100;
 export const MAIN_COLOUR = "#3cc8e6";  // Main has no colour of its own to store
@@ -160,7 +160,7 @@ export function addDevice(o, type, at = o.devices.length, preset = null) {
     if (o.kind !== "midi") { toast("Instruments go on MIDI tracks"); return null; }
     o.devices = o.devices.filter((x) => !DEVICES[x.type]?.instrument); at = 0;
   } else if (o.id && typeof o.id === "string" && def.params.some((p) => p.k === "mix")) d.params.mix = 1;  // on a return, all wet
-  o.devices.splice(at, 0, d); P.dev = d.id;
+  o.devices.splice(at, 0, d); P.dev = d.id; P.fresh = d.id;  // an instrument just added opens its window
   return d;
 }
 export function setParam(o, d, p, v) {
@@ -180,7 +180,7 @@ export function addTrack(kind = "audio", name = "") {
   const t = { id, name: name || `${P.set.tracks.length + 1} ${kind === "midi" ? "MIDI" : "Audio"}`, kind, colour: TRACK_COLOURS[(id - 1) % TRACK_COLOURS.length],
     volume: UNITY, pan: 0, mute: false, solo: false, clips: {}, sends: {}, devices: [] };
   P.set.tracks.push(t); P.sel = id;
-  if (kind === "midi") addDevice(t, "fm");  // something to hear the moment notes go in
+  if (kind === "midi") { addDevice(t, "fm"); P.fresh = null; }  // something to hear the moment notes go in
   return t;
 }
 

@@ -1,4 +1,4 @@
-/* Synth editors (js/produce/instruments/editor.js): a window over the set in the manner of
+/* Plugin windows (js/produce/windows.js): a window over the set in the manner of
    Serum. Night panels in a violet-lit frame; each card's title bar carries a light; the sound's
    own colours are violet (what's heard) and cyan (what shapes it), both glowing a little. The
    page has one size; the window scales it (.sx-in's zoom). */
@@ -132,5 +132,38 @@
 .sx-tune { display: flex; align-items: center; gap: 4px; }
 .sx-tune .dk { width: 62px; }
 .sx-grip { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, rgba(170, 140, 255, .5) 50%, transparent 60%, transparent 70%, rgba(170, 140, 255, .5) 70%, transparent 80%); }
-.dev-edit { display: grid; place-items: center; width: 18px; height: 16px; padding: 0; border: 1px solid var(--edge); border-radius: 2px; background: var(--btn); color: var(--text2); }
-.dev-edit:hover { color: var(--text); background: var(--btn-hover); }
+
+/* ---- an effect's window: a slimmer header over its panel, at the panel's own width */
+.sx-in.fx { grid-template-rows: 46px auto; width: auto; height: auto; min-width: 460px; }
+.fx-head { gap: 8px; padding: 0 10px; }
+.fx-head .dev-on { width: 14px; height: 14px; border-radius: 3px; }
+.fx-title { display: grid; gap: 1px; min-width: 0; margin-right: 12px; }
+.fx-name { font: 600 13px var(--display); letter-spacing: .06em; color: #e6e1fa; white-space: nowrap; }
+.fx-on { font: 500 10px var(--font); color: #77739e; }
+.fx-head .sx-preset { width: 240px; }
+.fx-body { display: flex; height: 196px; padding: 6px; }
+.fx-body .dev { flex: 1; border: 1px solid var(--sxl); border-radius: 7px; background: rgba(14, 14, 38, .7); }
+
+/* ---- the preset browser, over the page: kinds on the left, the list with its search on the right */
+.pbx { position: absolute; inset: 58px 0 0; z-index: 5; display: grid; grid-template-columns: 200px minmax(0, 1fr); background: rgba(9, 9, 26, .97); border-top: 1px solid var(--sxl); }
+.fx .pbx { inset: 46px 0 0; grid-template-columns: 150px minmax(0, 1fr); }
+.pbx-side { display: flex; flex-direction: column; min-height: 0; padding: 10px 8px; border-right: 1px solid var(--sxl); background: rgba(18, 16, 44, .6); }
+.pbx-title { margin: 0 6px 8px; font: 600 12px var(--display); letter-spacing: .08em; color: #8f8ab8; }
+.pbx-kinds { display: flex; flex-direction: column; gap: 1px; overflow: auto; }
+.pbx-kind { height: 26px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: #b8b4d8; font: 500 12px var(--font); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.pbx-kind:hover { background: rgba(60, 50, 120, .4); color: #fff; }
+.pbx-kind.on { background: linear-gradient(90deg, rgba(140, 80, 240, .45), rgba(80, 40, 170, .25)); color: #fff; }
+.pbx-kind.mine { margin-top: 8px; color: #3fd4e8; }
+.pbx-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.pbx-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--sxl); }
+.pbx-find { flex: 1; height: 28px; padding: 0 10px; border: 1px solid var(--sxl); border-radius: 5px; background: rgba(4, 4, 16, .9); color: #e6e3f7; font: 500 13px var(--font); outline: none; }
+.pbx-find:focus { border-color: rgba(179, 123, 255, .7); }
+.pbx-list { overflow: auto; padding: 4px 6px; }
+.pbx-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 26px; padding: 0 10px; border: 0; border-radius: 4px; background: none; color: #d6d2f2; font: 500 13px var(--font); text-align: left; }
+.pbx-row:nth-child(even) { background: rgba(160, 140, 255, .03); }
+.pbx-row span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pbx-row small { color: #77739e; font-size: 11px; }
+.pbx-row:hover { background: rgba(60, 50, 120, .45); color: #fff; }
+.pbx-row.on { background: rgba(140, 80, 240, .4); color: #fff; box-shadow: inset 2px 0 var(--violet); }
+.pbx-none { margin: 18px 12px; color: #77739e; font-size: 12px; }
+.sx-ib.on { color: #fff; border-color: rgba(190, 140, 255, .7); background: rgba(100, 60, 200, .5); }

@@ -4,7 +4,7 @@
 import { $, h, mount } from "../core/dom.js";
 import { safe, toast } from "../core/api.js";
 import { confirmSheet, menu, splitter } from "../core/ui.js";
-import { refreshEditors, syncEditors } from "./instruments/editor.js";
+import { refreshEditors, syncEditors } from "./windows.js";
 import { pref, setPref } from "../core/prefs.js";
 import { Widgets, clockText, pbtn, text } from "../perform/controls.js";
 import { studio } from "./engine.js";
